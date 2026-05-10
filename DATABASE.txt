@@ -1,0 +1,119 @@
+-- 1. Création de la base de données
+CREATE DATABASE Hopital;
+USE Hopital;
+
+-- 2. Table EMPLOYE (entité RH)
+CREATE TABLE Employe (
+    id_employe INT PRIMARY KEY AUTO_INCREMENT,
+    nom VARCHAR(50) NOT NULL,
+    prenom VARCHAR(50) NOT NULL,
+    poste VARCHAR(100) NOT NULL,          -- médecin, infirmier, secrétaire, RH, etc.
+    service_affectation VARCHAR(50),
+    date_embauche DATE NOT NULL,
+    diplomes TEXT
+);
+
+-- 3. Table UTILISATEUR_BASE (entité sécurité système)
+CREATE TABLE UtilisateurBase (
+    id_utilisateur INT PRIMARY KEY AUTO_INCREMENT,
+    login VARCHAR(50) UNIQUE NOT NULL,
+    mot_de_passe VARCHAR(255) NOT NULL,   -- stocké hashé en pratique
+    profil_acces ENUM('lecture', 'modification', 'administration') NOT NULL,
+    actif BOOLEAN DEFAULT TRUE,
+    id_employe INT UNIQUE NOT NULL,       -- un employé = 0 ou 1 utilisateur
+    FOREIGN KEY (id_employe) REFERENCES Employe(id_employe) ON DELETE CASCADE
+);
+
+-- 4. Table SERVICE
+CREATE TABLE Service (
+    id_service INT PRIMARY KEY AUTO_INCREMENT,
+    nom_service VARCHAR(50) NOT NULL,
+    responsable_service VARCHAR(100),
+    nombre_lits INT DEFAULT 0
+);
+
+-- 5. Table PATIENT
+CREATE TABLE Patient (
+    id_patient INT PRIMARY KEY AUTO_INCREMENT,
+    nom VARCHAR(50) NOT NULL,
+    prenom VARCHAR(50) NOT NULL,
+    date_naissance DATE NOT NULL,
+    sexe ENUM('M', 'F'),
+    adresse VARCHAR(255),
+    telephone VARCHAR(20),
+    email VARCHAR(100),
+    numero_secu VARCHAR(15) UNIQUE,
+    mutuelle VARCHAR(100),
+    personne_a_contacter VARCHAR(100),
+    id_service INT,                       -- service d'affectation actuel
+    FOREIGN KEY (id_service) REFERENCES Service(id_service) ON DELETE SET NULL
+);
+
+-- 6. Table CONSULTATION
+CREATE TABLE Consultation (
+    id_consultation INT PRIMARY KEY AUTO_INCREMENT,
+    date_consultation DATETIME NOT NULL,
+    motif TEXT,
+    diagnostic TEXT,
+    prescription TEXT,
+    compte_rendu TEXT,
+    id_patient INT NOT NULL,
+    id_medecin INT NOT NULL,              -- références un employé (médecin)
+    FOREIGN KEY (id_patient) REFERENCES Patient(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_medecin) REFERENCES Employe(id_employe)
+);
+
+-- 7. Table EXAMEN_COMPLEMENTAIRE
+CREATE TABLE ExamenComplementaire (
+    id_examen INT PRIMARY KEY AUTO_INCREMENT,
+    type_examen VARCHAR(100) NOT NULL,    -- radiologie, biologie, IRM, etc.
+    date_examen DATETIME NOT NULL,
+    resultat TEXT,
+    id_patient INT NOT NULL,
+    id_prescripteur INT NOT NULL,         -- médecin qui prescrit
+    FOREIGN KEY (id_patient) REFERENCES Patient(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_prescripteur) REFERENCES Employe(id_employe)
+);
+
+-- 8. Table SOIN (soin infirmier)
+CREATE TABLE Soin (
+    id_soin INT PRIMARY KEY AUTO_INCREMENT,
+    type_soin VARCHAR(100) NOT NULL,
+    date_soin DATETIME NOT NULL,
+    constantes VARCHAR(255),              -- tension, pouls, température
+    observations TEXT,
+    id_patient INT NOT NULL,
+    id_infirmier INT NOT NULL,
+    FOREIGN KEY (id_patient) REFERENCES Patient(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_infirmier) REFERENCES Employe(id_employe)
+);
+
+-- 9. Table FACTURE
+CREATE TABLE Facture (
+    id_facture INT PRIMARY KEY AUTO_INCREMENT,
+    montant_total DECIMAL(10,2) NOT NULL,
+    montant_rembourse DECIMAL(10,2) DEFAULT 0,
+    reste_a_charger DECIMAL(10,2) GENERATED ALWAYS AS (montant_total - montant_rembourse) STORED,
+    date_edition DATETIME NOT NULL,
+    statut_paiement ENUM('paye', 'impaye', 'en_attente') DEFAULT 'impaye',
+    id_patient INT NOT NULL,
+    id_consultation INT UNIQUE,            -- une facture est liée à 0 ou 1 consultation
+    FOREIGN KEY (id_patient) REFERENCES Patient(id_patient) ON DELETE CASCADE,
+    FOREIGN KEY (id_consultation) REFERENCES Consultation(id_consultation) ON DELETE SET NULL
+);
+
+-- 10. Table EQUIPEMENT
+CREATE TABLE Equipement (
+    id_equipement INT PRIMARY KEY AUTO_INCREMENT,
+    nom_equipement VARCHAR(100) NOT NULL,
+    statut_disponibilite ENUM('disponible', 'occupe', 'en_maintenance') DEFAULT 'disponible',
+    localisation VARCHAR(100),
+    id_service INT,                        -- service propriétaire
+    FOREIGN KEY (id_service) REFERENCES Service(id_service) ON DELETE SET NULL
+);
+
+-- 11. Ajout de la clé étrangère manquante : SERVICE dans EMPLOYE
+-- (un employé appartient à un service)
+ALTER TABLE Employe
+ADD COLUMN id_service INT,
+ADD FOREIGN KEY (id_service) REFERENCES Service(id_service) ON DELETE SET NULL;

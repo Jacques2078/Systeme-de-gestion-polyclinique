@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SGIP — Patients</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1355A0"/><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="sidebar-logo-text"><span>SGIP</span><small>Polyclinique</small></div>
+    </div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Principal</div>
+      <a class="sidebar-item" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tableau de bord</a>
+    </div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Clinique</div>
+      <a class="sidebar-item active" href="patients.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Patients</a>
+      <a class="sidebar-item" href="consultations.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Consultations</a>
+      <a class="sidebar-item" href="examens.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Examens</a>
+      <a class="sidebar-item" href="soins.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Soins</a>
+    </div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Administration</div>
+      <a class="sidebar-item" href="employes.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Employés</a>
+      <a class="sidebar-item" href="services.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Services</a>
+      <a class="sidebar-item" href="factures.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Facturation</a>
+      <a class="sidebar-item" href="equipements.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Équipements</a>
+    </div>
+    <div style="margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);">
+      <button onclick="logout()" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;background:none;color:rgba(255,255,255,.5);font-size:13.5px;font-weight:500;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Déconnexion</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="topbar-title">Patients</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-avatar" id="avatarEl">--</div>
+        <div class="topbar-user"><span id="userNameEl">…</span><small id="userRoleEl"></small></div>
+      </div>
+    </header>
+
+    <div class="page">
+      <div class="page-header">
+        <div><h1>Gestion des Patients</h1><p>Enregistrement et suivi des dossiers patients</p></div>
+        <button class="btn btn-primary" onclick="openModal('modalPatient');currentId=null;resetForm()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nouveau patient
+        </button>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body" style="padding:14px 20px;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <div class="search-bar" style="flex:1;min-width:200px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="searchInput" placeholder="Rechercher par nom, prénom, N° sécu…" oninput="loadPatients()"/>
+            </div>
+            <select id="filterService" class="form-control" style="width:auto;" onchange="loadPatients()">
+              <option value="">Tous les services</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Nom & Prénom</th><th>Naissance</th><th>Sexe</th>
+                  <th>Téléphone</th><th>N° Sécu</th><th>Service</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patientsTable">
+                <tr><td colspan="8"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="paginationEl"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Ajouter / Modifier -->
+<div class="modal-overlay" id="modalPatient">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Nouveau patient</h3>
+      <button class="modal-close" onclick="closeModal('modalPatient')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Nom *</label><input id="f-nom" type="text" class="form-control" placeholder="Nom de famille"/></div>
+        <div class="form-group"><label class="form-label">Prénom *</label><input id="f-prenom" type="text" class="form-control" placeholder="Prénom"/></div>
+        <div class="form-group"><label class="form-label">Date de naissance *</label><input id="f-ddn" type="date" class="form-control"/></div>
+        <div class="form-group"><label class="form-label">Sexe</label>
+          <select id="f-sexe" class="form-control"><option value="">—</option><option value="M">Masculin</option><option value="F">Féminin</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Téléphone</label><input id="f-tel" type="tel" class="form-control" placeholder="+237 6…"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input id="f-email" type="email" class="form-control"/></div>
+        <div class="form-group"><label class="form-label">N° Sécurité sociale</label><input id="f-secu" type="text" class="form-control"/></div>
+        <div class="form-group"><label class="form-label">Mutuelle</label><input id="f-mutuelle" type="text" class="form-control"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Adresse</label><input id="f-adresse" type="text" class="form-control" placeholder="Quartier, ville…"/></div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Personne à contacter</label><input id="f-contact" type="text" class="form-control"/></div>
+        <div class="form-group"><label class="form-label">Service d'affectation</label>
+          <select id="f-service" class="form-control"><option value="">Aucun</option></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('modalPatient')">Annuler</button>
+        <button class="btn btn-primary" onclick="savePatient()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Confirmation suppression -->
+<div class="modal-overlay" id="modalDelete">
+  <div class="modal" style="width:min(400px,95vw)">
+    <div class="modal-header"><h3>Supprimer le patient</h3><button class="modal-close" onclick="closeModal('modalDelete')">×</button></div>
+    <div class="modal-body">
+      <p style="color:var(--grey-600);margin-bottom:20px;">Cette action est irréversible. Toutes les consultations, examens et soins liés seront également supprimés.</p>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('modalDelete')">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+guardPage();
+const u = getUser();
+document.getElementById('userNameEl').textContent = `${u.prenom} ${u.nom}`;
+document.getElementById('userRoleEl').textContent  = u.poste;
+document.getElementById('avatarEl').textContent    = (u.prenom[0]+u.nom[0]).toUpperCase();
+
+let allPatients = [], currentId = null, deleteId = null;
+const PER_PAGE = 15; let page = 1;
+
+async function init() {
+  // Charger services pour les filtres
+  const services = await api('services.php');
+  const sel1 = document.getElementById('filterService');
+  const sel2 = document.getElementById('f-service');
+  services.forEach(s => {
+    sel1.innerHTML += `<option value="${s.id_service}">${s.nom_service}</option>`;
+    sel2.innerHTML += `<option value="${s.id_service}">${s.nom_service}</option>`;
+  });
+  await loadPatients();
+}
+
+async function loadPatients() {
+  const q = document.getElementById('searchInput').value;
+  try {
+    const data = await api(`patients.php${q ? '?q='+encodeURIComponent(q) : ''}`);
+    const svc  = document.getElementById('filterService').value;
+    allPatients = svc ? data.filter(p => String(p.id_service) === svc) : data;
+    page = 1; renderTable();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function renderTable() {
+  const start = (page-1)*PER_PAGE, slice = allPatients.slice(start, start+PER_PAGE);
+  const tbody = document.getElementById('patientsTable');
+  if (!slice.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><h4>Aucun patient trouvé</h4></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = slice.map(p => `
+    <tr>
+      <td><span style="font-weight:600;color:var(--blue)">#${p.id_patient}</span></td>
+      <td><div style="font-weight:600">${p.nom} ${p.prenom}</div></td>
+      <td>${fmtDate(p.date_naissance)}</td>
+      <td><span class="badge ${p.sexe==='M'?'badge-blue':'badge-teal'}">${p.sexe==='M'?'M':'F'}</span></td>
+      <td>${p.telephone||'—'}</td>
+      <td style="font-size:12px;color:var(--grey-400)">${p.numero_secu||'—'}</td>
+      <td>${p.nom_service?`<span class="badge badge-grey">${p.nom_service}</span>`:'—'}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          ${actionBtns("editPatient("+p.id_patient+")", "askDelete("+p.id_patient+")")}
+        </div>
+      </td>
+    </tr>`).join('');
+    applyTableRestrictions();
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(allPatients.length / PER_PAGE);
+  const el = document.getElementById('paginationEl');
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  for (let i=1;i<=total;i++) html += `<button class="page-btn${i===page?' active':''}" onclick="page=${i};renderTable()">${i}</button>`;
+  html += `<span class="page-info">${allPatients.length} patients</span>`;
+  el.innerHTML = html;
+}
+
+function resetForm() {
+  ['f-nom','f-prenom','f-ddn','f-sexe','f-tel','f-email','f-secu','f-mutuelle','f-adresse','f-contact','f-service']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('modalTitle').textContent = 'Nouveau patient';
+}
+
+async function editPatient(id) {
+  currentId = id;
+  const p = await api(`patients.php?id=${id}`);
+  document.getElementById('f-nom').value     = p.nom;
+  document.getElementById('f-prenom').value  = p.prenom;
+  document.getElementById('f-ddn').value     = p.date_naissance?.substring(0,10) || '';
+  document.getElementById('f-sexe').value    = p.sexe || '';
+  document.getElementById('f-tel').value     = p.telephone || '';
+  document.getElementById('f-email').value   = p.email || '';
+  document.getElementById('f-secu').value    = p.numero_secu || '';
+  document.getElementById('f-mutuelle').value= p.mutuelle || '';
+  document.getElementById('f-adresse').value = p.adresse || '';
+  document.getElementById('f-contact').value = p.personne_a_contacter || '';
+  document.getElementById('f-service').value = p.id_service || '';
+  document.getElementById('modalTitle').textContent = `Modifier patient #${id}`;
+  openModal('modalPatient');
+}
+
+async function savePatient() {
+  const body = {
+    nom: document.getElementById('f-nom').value.trim(),
+    prenom: document.getElementById('f-prenom').value.trim(),
+    date_naissance: document.getElementById('f-ddn').value,
+    sexe: document.getElementById('f-sexe').value,
+    telephone: document.getElementById('f-tel').value,
+    email: document.getElementById('f-email').value,
+    numero_secu: document.getElementById('f-secu').value,
+    mutuelle: document.getElementById('f-mutuelle').value,
+    adresse: document.getElementById('f-adresse').value,
+    personne_a_contacter: document.getElementById('f-contact').value,
+    id_service: document.getElementById('f-service').value || null,
+  };
+  if (!body.nom || !body.prenom || !body.date_naissance) { toast('Nom, prénom et date de naissance requis', 'error'); return; }
+  try {
+    if (currentId) await api(`patients.php?id=${currentId}`, 'PUT', body);
+    else await api('patients.php', 'POST', body);
+    toast(currentId ? 'Patient mis à jour' : 'Patient enregistré', 'success');
+    closeModal('modalPatient');
+    loadPatients();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function askDelete(id) { deleteId = id; openModal('modalDelete'); }
+async function confirmDelete() {
+  try {
+    await api(`patients.php?id=${deleteId}`, 'DELETE');
+    toast('Patient supprimé', 'info');
+    closeModal('modalDelete');
+    loadPatients();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+init();
+</script>
+</body>
+</html>

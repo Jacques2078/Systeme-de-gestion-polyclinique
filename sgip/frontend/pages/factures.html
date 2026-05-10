@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SGIP — Facturation</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1355A0"/><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div class="sidebar-logo-text"><span>SGIP</span><small>Polyclinique</small></div></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Principal</div><a class="sidebar-item" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tableau de bord</a></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Clinique</div>
+      <a class="sidebar-item" href="patients.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Patients</a>
+      <a class="sidebar-item" href="consultations.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Consultations</a>
+      <a class="sidebar-item" href="examens.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Examens</a>
+      <a class="sidebar-item" href="soins.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Soins</a>
+    </div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Administration</div>
+      <a class="sidebar-item" href="employes.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Employés</a>
+      <a class="sidebar-item" href="services.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Services</a>
+      <a class="sidebar-item active" href="factures.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Facturation</a>
+      <a class="sidebar-item" href="equipements.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Équipements</a>
+    </div>
+    <div style="margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);"><button onclick="logout()" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;background:none;color:rgba(255,255,255,.5);font-size:13.5px;font-weight:500;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Déconnexion</button></div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="topbar-title">Facturation</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-avatar" id="avatarEl">--</div>
+        <div class="topbar-user"><span id="userNameEl">…</span><small id="userRoleEl"></small></div>
+      </div>
+    </header>
+
+    <div class="page">
+      <div class="page-header">
+        <div><h1>Gestion des Factures</h1><p>Suivi des paiements et remboursements</p></div>
+        <button class="btn btn-primary" onclick="currentId=null;resetForm();openModal('modalFacture')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nouvelle facture
+        </button>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;"><div class="card-body" style="padding:12px 20px;">
+        <div class="filter-bar">
+          <select id="filterStatut" class="form-control" onchange="loadFactures()">
+            <option value="">Tous les statuts</option>
+            <option value="impaye">Impayé</option>
+            <option value="paye">Payé</option>
+            <option value="en_attente">En attente</option>
+          </select>
+        </div>
+      </div></div>
+
+      <div class="card"><div class="card-body" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>N° Facture</th><th>Patient</th><th>Date</th><th>Montant</th><th>Remboursé</th><th>Reste</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="facturesTable"><tr><td colspan="8"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalFacture">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modalTitle">Nouvelle facture</h3><button class="modal-close" onclick="closeModal('modalFacture')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Patient *</label><select id="f-patient" class="form-control"><option value="">— Sélectionner —</option></select></div>
+        <div class="form-group"><label class="form-label">Date d'édition *</label><input id="f-date" type="datetime-local" class="form-control"/></div>
+        <div class="form-group"><label class="form-label">Montant total (XAF) *</label><input id="f-montant" type="number" min="0" class="form-control" placeholder="0"/></div>
+        <div class="form-group"><label class="form-label">Montant remboursé (XAF)</label><input id="f-rembourse" type="number" min="0" class="form-control" placeholder="0"/></div>
+        <div class="form-group"><label class="form-label">Statut paiement</label>
+          <select id="f-statut" class="form-control">
+            <option value="impaye">Impayé</option>
+            <option value="paye">Payé</option>
+            <option value="en_attente">En attente</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Consultation liée</label><select id="f-consult" class="form-control"><option value="">Aucune</option></select></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('modalFacture')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveFacture()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+guardPage();
+const u = getUser();
+document.getElementById('userNameEl').textContent = `${u.prenom} ${u.nom}`;
+document.getElementById('userRoleEl').textContent  = u.poste;
+document.getElementById('avatarEl').textContent    = (u.prenom[0]+u.nom[0]).toUpperCase();
+let currentId = null;
+
+async function init() {
+  const [patients, consults] = await Promise.all([api('patients.php'), api('consultations.php')]);
+  const selP = document.getElementById('f-patient');
+  const selC = document.getElementById('f-consult');
+  patients.forEach(p => selP.innerHTML += `<option value="${p.id_patient}">${p.nom} ${p.prenom}</option>`);
+  consults.forEach(c => selC.innerHTML += `<option value="${c.id_consultation}">#${c.id_consultation} — ${c.patient_nom} (${fmtDate(c.date_consultation)})</option>`);
+  await loadFactures();
+}
+
+async function loadFactures() {
+  const statut = document.getElementById('filterStatut').value;
+  const data = await api(`factures.php${statut?'?statut='+statut:''}`);
+  const tbody = document.getElementById('facturesTable');
+  if (!data.length) { tbody.innerHTML='<tr><td colspan="8"><div class="empty-state"><h4>Aucune facture</h4></div></td></tr>'; return; }
+  tbody.innerHTML = data.map(f => `<tr>
+    <td><strong style="color:var(--blue)">#${String(f.id_facture).padStart(4,'0')}</strong></td>
+    <td>${f.patient_nom}</td>
+    <td>${fmtDate(f.date_edition)}</td>
+    <td style="font-weight:700">${fmtMoney(f.montant_total)}</td>
+    <td style="color:var(--green)">${fmtMoney(f.montant_rembourse)}</td>
+    <td style="color:var(--red);font-weight:600">${fmtMoney(f.reste_a_charger)}</td>
+    <td>${badgeStatut(f.statut_paiement)}</td>
+    <td><div style="display:flex;gap:6px;">
+      ${actionBtns("editFacture("+f.id_facture+")", "deleteFacture("+f.id_facture+")")}
+    </div></td>
+  </tr>`).join('');
+  applyTableRestrictions();
+}
+
+function resetForm() {
+  document.getElementById('f-patient').value=''; document.getElementById('f-consult').value='';
+  document.getElementById('f-montant').value=''; document.getElementById('f-rembourse').value='0';
+  document.getElementById('f-statut').value='impaye';
+  const now = new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+  document.getElementById('f-date').value = now.toISOString().substring(0,16);
+  document.getElementById('modalTitle').textContent='Nouvelle facture';
+}
+
+async function editFacture(id) {
+  currentId = id;
+  const f = await api(`factures.php?id=${id}`);
+  document.getElementById('f-patient').value   = f.id_patient;
+  document.getElementById('f-date').value      = f.date_edition?.substring(0,16)||'';
+  document.getElementById('f-montant').value   = f.montant_total;
+  document.getElementById('f-rembourse').value = f.montant_rembourse;
+  document.getElementById('f-statut').value    = f.statut_paiement;
+  document.getElementById('f-consult').value   = f.id_consultation||'';
+  document.getElementById('modalTitle').textContent = `Modifier facture #${id}`;
+  openModal('modalFacture');
+}
+
+async function saveFacture() {
+  const body = {
+    id_patient: document.getElementById('f-patient').value,
+    date_edition: document.getElementById('f-date').value,
+    montant_total: document.getElementById('f-montant').value,
+    montant_rembourse: document.getElementById('f-rembourse').value||0,
+    statut_paiement: document.getElementById('f-statut').value,
+    id_consultation: document.getElementById('f-consult').value||null,
+  };
+  if (!body.id_patient||!body.date_edition||!body.montant_total) { toast('Patient, date et montant requis','error'); return; }
+  try {
+    if (currentId) await api(`factures.php?id=${currentId}`,'PUT',body);
+    else await api('factures.php','POST',body);
+    toast('Facture enregistrée','success');
+    closeModal('modalFacture'); loadFactures();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function deleteFacture(id) {
+  if (!confirm('Supprimer cette facture ?')) return;
+  await api(`factures.php?id=${id}`,'DELETE');
+  toast('Facture supprimée','info'); loadFactures();
+}
+
+init();
+</script>
+</body>
+</html>

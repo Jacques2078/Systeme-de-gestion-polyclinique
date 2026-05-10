@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SGIP — Diagnostic</title>
+  <style>
+    body { font-family: monospace; background: #0B1E3D; color: #fff; padding: 30px; }
+    h1 { color: #0D9488; margin-bottom: 20px; }
+    .test { background: #1E293B; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .test h3 { margin: 0 0 8px; font-size: 13px; color: #94A3B8; text-transform: uppercase; }
+    .ok  { color: #22C55E; }
+    .err { color: #EF4444; }
+    .url { color: #60A5FA; font-size: 13px; }
+    pre  { background: #0B1E3D; padding: 10px; border-radius: 4px; font-size: 12px; overflow-x: auto; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<h1>🔬 SGIP — Page de Diagnostic</h1>
+
+<div class="test">
+  <h3>URL détectée</h3>
+  <div class="url" id="urlTest"></div>
+</div>
+
+<div class="test">
+  <h3>SGIP_ROOT calculé</h3>
+  <div id="rootTest"></div>
+</div>
+
+<div class="test">
+  <h3>Test API — patients.php</h3>
+  <div id="apiTest">Test en cours…</div>
+  <pre id="apiDetail"></pre>
+</div>
+
+<div class="test">
+  <h3>Test API — auth.php (login admin)</h3>
+  <div id="authTest">Test en cours…</div>
+  <pre id="authDetail"></pre>
+</div>
+
+<script>
+// Même calcul que api.js
+(function () {
+  const href  = window.location.href;
+  const match = href.match(/^(https?:\/\/[^/]+(\/[^/]*)*?\/sgip)\//i);
+  window.SGIP_ROOT = match ? match[1] : window.location.origin + '/sgip';
+})();
+const API_BASE = window.SGIP_ROOT + '/backend/api';
+
+document.getElementById('urlTest').textContent  = window.location.href;
+document.getElementById('rootTest').innerHTML   =
+  '<span class="ok">SGIP_ROOT = ' + window.SGIP_ROOT + '</span><br>' +
+  '<span class="ok">API_BASE  = ' + API_BASE + '</span>';
+
+// Test GET patients
+fetch(API_BASE + '/patients.php')
+  .then(async res => {
+    const ct   = res.headers.get('content-type') || '';
+    const text = await res.text();
+    const el   = document.getElementById('apiTest');
+    const pre  = document.getElementById('apiDetail');
+    if (ct.includes('application/json')) {
+      el.innerHTML = '<span class="ok">✓ JSON reçu — statut HTTP ' + res.status + '</span>';
+      try { pre.textContent = JSON.stringify(JSON.parse(text), null, 2).substring(0, 400); }
+      catch(e) { pre.textContent = text.substring(0, 400); }
+    } else {
+      el.innerHTML = '<span class="err">✕ Réponse non-JSON (statut ' + res.status + ') — Apache renvoie du HTML</span>';
+      pre.textContent = text.substring(0, 500);
+    }
+  })
+  .catch(e => {
+    document.getElementById('apiTest').innerHTML = '<span class="err">✕ Fetch échoué : ' + e.message + '</span>';
+  });
+
+// Test POST auth
+fetch(API_BASE + '/auth.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ login: 'admin', mot_de_passe: 'admin123' })
+})
+  .then(async res => {
+    const text = await res.text();
+    const el   = document.getElementById('authTest');
+    const pre  = document.getElementById('authDetail');
+    try {
+      const json = JSON.parse(text);
+      if (json.success) {
+        el.innerHTML = '<span class="ok">✓ Login admin réussi !</span>';
+      } else {
+        el.innerHTML = '<span class="err">✕ Login refusé : ' + json.error + '</span>';
+      }
+      pre.textContent = JSON.stringify(json, null, 2);
+    } catch(e) {
+      el.innerHTML = '<span class="err">✕ Réponse non-JSON</span>';
+      pre.textContent = text.substring(0, 500);
+    }
+  })
+  .catch(e => {
+    document.getElementById('authTest').innerHTML = '<span class="err">✕ ' + e.message + '</span>';
+  });
+</script>
+</body>
+</html>
